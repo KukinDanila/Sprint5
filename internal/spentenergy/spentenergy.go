@@ -1,29 +1,59 @@
 package spentenergy
 
 import (
+	"fmt"
 	"time"
 )
 
-// Основные константы, необходимые для расчетов.
 const (
-	mInKm                      = 1000 // количество метров в километре.
-	minInH                     = 60   // количество минут в часе.
-	stepLengthCoefficient      = 0.45 // коэффициент для расчета длины шага на основе роста.
-	walkingCaloriesCoefficient = 0.5  // коэффициент для расчета калорий при ходьбе.
+	lenStep                    = 0.65
+	mInKm                      = 1000
+	minInH                     = 60
+	stepLengthCoefficient      = 0.45
+	walkingCaloriesCoefficient = 0.5
 )
 
-func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// TODO: реализовать функцию
-}
-
-func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// TODO: реализовать функцию
+func Distance(steps int, height float64) float64 {
+	return height * stepLengthCoefficient * float64(steps) / mInKm
 }
 
 func MeanSpeed(steps int, height float64, duration time.Duration) float64 {
-	// TODO: реализовать функцию
+	if duration <= 0 {
+		return 0
+	}
+	return Distance(steps, height) / duration.Hours()
 }
 
-func Distance(steps int, height float64) float64 {
-	// TODO: реализовать функцию
+func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
+	switch {
+	case steps <= 0:
+		return 0.0, fmt.Errorf("количество шагов должно быть больше нуля")
+	case weight <= 0:
+		return 0.0, fmt.Errorf("вес должен быть больше нуля")
+	case height <= 0:
+		return 0.0, fmt.Errorf("рост должен быть больше нуля")
+	case duration <= 0:
+		return 0.0, fmt.Errorf("продолжительность должна быть больше нуля")
+	}
+
+	speed := MeanSpeed(steps, height, duration)
+	calories := (weight * speed * duration.Minutes()) / minInH
+	return calories, nil
+}
+
+func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
+	switch {
+	case steps <= 0:
+		return 0.0, fmt.Errorf("количество шагов должно быть больше нуля")
+	case weight <= 0:
+		return 0.0, fmt.Errorf("вес должен быть больше нуля")
+	case height <= 0:
+		return 0.0, fmt.Errorf("рост должен быть больше нуля")
+	case duration <= 0:
+		return 0.0, fmt.Errorf("продолжительность должна быть больше нуля")
+	}
+
+	speed := MeanSpeed(steps, height, duration)
+	calories := (weight * speed * duration.Minutes()) / minInH * walkingCaloriesCoefficient
+	return calories, nil
 }
