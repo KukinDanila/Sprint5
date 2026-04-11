@@ -35,6 +35,13 @@ func (ds *DaySteps) Parse(datastring string) (err error) {
 		return err
 	}
 
+	if ds.Steps <= 0 {
+		return fmt.Errorf("количество шагов должно быть положительным")
+	}
+
+	if ds.Duration <= 0 {
+		return fmt.Errorf("продолжительность должна быть положительной")
+	}
 	return err
 }
 
@@ -42,15 +49,28 @@ func (ds DaySteps) ActionInfo() (string, error) {
 	// TODO: реализовать функцию
 	distance := spentenergy.Distance(ds.Steps, ds.Height)
 
-	calories, err := spentenergy.WalkingSpentCalories(ds.Steps, ds.Weight, ds.Height, 0)
+	calories, err := spentenergy.WalkingSpentCalories(ds.Steps, ds.Weight, ds.Height, ds.Duration)
 	if err != nil {
 		return "", err
+	}
+
+	if ds.Steps <= 0 {
+		return "", fmt.Errorf("количество шагов должно быть положительным")
+	}
+	if ds.Duration <= 0 {
+		return "", fmt.Errorf("продолжительность должна быть положительной")
+	}
+	if ds.Weight <= 0 {
+		return "", fmt.Errorf("вес должен быть положительным")
+	}
+	if ds.Height <= 0 {
+		return "", fmt.Errorf("рост должен быть положительным")
 	}
 
 	result := fmt.Sprintf(
 		"Количество шагов: %d.\n"+
 			"Дистанция составила %.2f км.\n"+
-			"Вы сожгли %.2f ккал.",
+			"Вы сожгли %.2f ккал.\n",
 		ds.Steps,
 		distance,
 		calories,

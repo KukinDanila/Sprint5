@@ -2,8 +2,6 @@ package spentenergy
 
 import (
 	"fmt"
-	"strconv"
-	"strings"
 	"time"
 )
 
@@ -14,36 +12,6 @@ const (
 	stepLengthCoefficient      = 0.45
 	walkingCaloriesCoefficient = 0.5
 )
-
-func parseTraining(data string) (int, string, time.Duration, error) {
-	s := strings.Split(data, ",")
-
-	if len(s) != 3 {
-		return 0, "", 0, fmt.Errorf("invalid data format: %s", data)
-	}
-
-	steps, err := strconv.Atoi(s[0])
-	if err != nil {
-		return 0, "", 0, fmt.Errorf("invalid data format: %s", data)
-	}
-
-	if steps <= 0 {
-		return 0, "", 0, fmt.Errorf("invalid data format: %s", data)
-	}
-
-	activity := s[1]
-
-	duration, err := time.ParseDuration(s[2])
-	if err != nil {
-		return 0, "", 0, fmt.Errorf("invalid data format: %s", data)
-	}
-
-	if duration <= 0 {
-		return 0, "", 0, fmt.Errorf("invalid data format: %s", data)
-	}
-
-	return steps, activity, duration, nil
-}
 
 func Distance(steps int, height float64) float64 {
 	return height * stepLengthCoefficient * float64(steps) / mInKm

@@ -19,7 +19,6 @@ type Training struct {
 }
 
 func (t *Training) Parse(datastring string) (err error) {
-	// TODO: реализовать функцию
 	s := strings.Split(datastring, ",")
 
 	if len(s) != 3 {
@@ -30,6 +29,9 @@ func (t *Training) Parse(datastring string) (err error) {
 	if err != nil {
 		return err
 	}
+	if t.Steps <= 0 {
+		return fmt.Errorf("количество шагов должно быть положительным")
+	}
 
 	t.TrainingType = s[1]
 
@@ -37,8 +39,11 @@ func (t *Training) Parse(datastring string) (err error) {
 	if err != nil {
 		return err
 	}
+	if t.Duration <= 0 {
+		return fmt.Errorf("продолжительность должна быть положительной")
+	}
 
-	return err
+	return nil
 }
 
 func (t Training) ActionInfo() (string, error) {
@@ -68,7 +73,7 @@ func (t Training) ActionInfo() (string, error) {
 			"Длительность: %.2f ч.\n"+
 			"Дистанция: %.2f км.\n"+
 			"Скорость: %.2f км/ч\n"+
-			"Сожгли калорий: %.2f",
+			"Сожгли калорий: %.2f\n",
 		t.TrainingType,
 		durationHours,
 		distance,
